@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>选题助手 Lite · 交互原型 v0.1（依据 04-PRD v0.2）</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e3e6ea;--ink:#1f2733;--sub:#6b7684;--pri:#2563eb;--pri2:#1d4ed8;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--info:#0e7490;--chip:#eef2ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:6px;padding:8px 14px;font-size:14px}
+button:hover{opacity:.9}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.btn-ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.btn-danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.btn-sm{padding:4px 10px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:16px}
+.logo small{color:var(--sub);font-weight:400;margin-left:8px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:13px}
+.nav a:hover{background:var(--chip);color:var(--pri)}
+.nav a.active{background:var(--pri);color:#fff}
+.budget{margin-left:auto;font-size:13px;color:var(--sub)}
+.budget b{color:var(--warn)}
+.wrap{max-width:1060px;margin:20px auto;padding:0 16px}
+.page{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+.page.on{display:block}
+h1{font-size:20px;margin-bottom:4px}
+h2{font-size:16px;margin:18px 0 10px}
+.sub{color:var(--sub);font-size:13px;margin-bottom:14px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.step{flex:1;min-width:86px;text-align:center;padding:8px 4px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--sub)}
+.step.done{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+.step.cur{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:#fafbfc}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.b-hi{background:#dcfce7;color:var(--ok)}
+.b-low{background:#fef3c7;color:var(--warn)}
+.b-x{background:#fee2e2;color:var(--bad)}
+.b-info{background:#e0f2fe;color:var(--info)}
+.b-ai{background:#f3e8ff;color:#7c3aed}
+.anchor{color:var(--pri);text-decoration:underline;cursor:pointer}
+.anchor:hover{color:var(--pri2)}
+.toastbox{position:fixed;top:64px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#1f2733;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;max-width:340px;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:tin .2s}
+@keyframes tin{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:10px;max-width:640px;width:100%;max-height:82vh;overflow:auto;padding:20px}
+.modal h3{margin-bottom:10px}
+.muted{color:var(--sub)}
+.foot{margin:30px auto;max-width:1060px;padding:0 16px;color:var(--sub);font-size:12px}
+.tip{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#92400e;margin:10px 0}
+.tip-info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.prog{height:10px;background:#eef0f3;border-radius:6px;overflow:hidden}
+.prog>div{height:100%;background:var(--pri);width:0;transition:width .4s}
+.chat{height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fafbfc;margin-bottom:10px}
+.msg{margin-bottom:8px;max-width:86%}
+.msg.user{margin-left:auto;background:var(--pri);color:#fff;border-radius:10px 10px 2px 10px;padding:8px 10px}
+.msg.bot{background:#fff;border:1px solid var(--line);border-radius:10px 10px 10px 2px;padding:8px 10px}
+.report-sec{border-left:3px solid var(--pri);padding:6px 12px;margin:10px 0}
+.report-sec h4{font-size:14px;margin-bottom:4px}
+.report-sec .meta{font-size:12px;color:var(--sub)}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--pri)}
+textarea,input[type=text],select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:inherit;font-size:14px}
+.flex-end{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.dz{border:2px dashed var(--line);border-radius:10px;padding:34px;text-align:center;color:var(--sub)}
+.dz:hover{border-color:var(--pri);color:var(--pri)}
+.tooltip{position:relative;border-bottom:1px dotted var(--sub);cursor:help}
+.tooltip:hover::after{content:attr(data-tip);position:absolute;bottom:130%;left:0;background:#1f2733;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;white-space:nowrap;z-index:60}
+.fade-tag{background:#f1f5f9;color:var(--sub);border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">选题助手 Lite<small>交互原型 v0.1 · 依据 04-PRD v0.2</small></div>
+  <nav class="nav" id="topnav">
+    <a href="#home" data-pg="home">首页</a>
+    <a href="#import" data-pg="import">导入</a>
+    <a href="#parse" data-pg="parse">解析确认</a>
+    <a href="#gap" data-pg="gap">缺口确认</a>
+    <a href="#pref" data-pg="pref">选题偏好</a>
+    <a href="#progress" data-pg="progress">分析进度</a>
+    <a href="#report" data-pg="report">报告</a>
+    <a href="#bill" data-pg="bill">账单与用量</a>
+  </nav>
+  <div class="budget" id="budgetChip">本月费用：<b id="budgetVal">67.50</b> 元 / 上限 100 元</div>
+  <span class="muted" style="font-size:12px;opacity:.7">v0.1.7</span>
+  <button class="btn-ghost btn-sm" onclick="resetAll()">重置原型</button>
+</div>
+
+<div class="wrap">
+
+  <!-- 首页 -->
+  <section class="page on" id="pg-home" data-page="home">
+    <h1>从一批文献，到你的研究选题</h1>
+    <p class="sub">上传 10~50 篇文献 → 识别研究缺口 → 3~5 个候选选题 + 可直接使用的报告（原型演示）</p>
+    <div class="grid2">
+      <div class="card"><b>① 导入文献</b><p class="muted">PDF 上传 / <span class="tooltip" data-tip="Zotero、EndNote、NoteExpress 等文献管理软件的导出格式">题录文件（BibTeX/RIS/CSV）</span> / 粘贴标题·摘要·DOI</p></div>
+      <div class="card"><b>② 三步确认</b><p class="muted">解析确认 → 缺口确认 → 选题偏好，每一步都可以跳过或修改</p></div>
+      <div class="card"><b>③ 分析报告</b><p class="muted">研究缺口 + 3~5 张选题卡，每条结论带<span class="anchor" onclick="openAnchorDemo()">原文锚点</span>，可导出 Word/Markdown</p></div>
+      <div class="card"><b>④ 报告追问</b><p class="muted">对报告任意段落继续提问，回答仅基于本批文献，不编造</p></div>
+    </div>
+    <div class="card">
+      <b>先用示例文献跑一遍（约 3 分钟）</b>
+      <p class="muted">内置 12 篇工学示例文献（含 1 篇扫描版、1 条仅题录），带你体验全流程。</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn-pri" onclick="useDemo()">使用示例文献开始</button>
+        <button class="btn-sec" onclick="goImport()">选择我自己的文件</button>
+        <button class="btn-ghost" onclick="showPrivacy()">隐私说明</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>最近任务</b>
+      <table id="recentTable">
+        <tr><th>任务</th><th>文献</th><th>状态</th><th>时间</th><th></th></tr>
+        <tr><td>深度学习图像分割·开题</td><td>12 篇</td><td><span class="badge b-hi">报告已生成</span></td><td>昨天 21:04</td><td><a class="anchor" href="#report" data-pg="report">打开</a></td></tr>
+        <tr><td>电池热管理·期刊选题</td><td>18 篇</td><td><span class="badge b-low">中断·可恢复</span></td><td>今天 09:12</td><td><a class="anchor" onclick="resumeTask()">恢复</a></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 导入 -->
+  <section class="page" id="pg-import" data-page="import">
+    <h1>导入文献</h1>
+    <p class="sub">三类渠道任选其一；单批 10~30 篇效果最佳，上限 50 篇（少于 10 篇结论置信度会降低）</p>
+    <div class="grid2">
+      <div class="card">
+        <b>渠道一 · 上传 PDF</b>
+        <div class="dz" onclick="document.getElementById('fileInput').click()">
+          点击选择 PDF 文件（可多选）<br><span class="muted" style="font-size:12px">原型只读取文件名/大小/类型做预检，不解析正文</span>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".pdf,.caj,.bib,.ris,.csv,.txt" style="display:none" onchange="handleFiles(this.files)">
+      </div>
+      <div class="card">
+        <b>渠道二 · 题录文件</b>
+        <p class="muted" style="margin:8px 0"><span class="tooltip" data-tip="BibTeX：LaTeX 引文格式；RIS：通用题录格式；CSV：表格格式（需含标题/作者/年份列）">BibTeX / RIS / CSV</span>（从 Zotero、NoteExpress 等导出）</p>
+        <button class="btn-sec" onclick="importBibDemo()">模拟导入题录文件</button>
+        <p class="muted" style="margin-top:8px;font-size:12px">原型演示：自动挂载 6 条示例题录</p>
+      </div>
+      <div class="card">
+        <b>渠道三 · 粘贴文本</b>
+        <p class="muted" style="margin:8px 0">每行一条：标题、摘要或 DOI，用逗号/换行分隔</p>
+        <textarea id="pasteText" rows="3" placeholder="例：基于深度学习的路面裂缝检测方法研究, 10.1016/j.conbuildmat.2024.135111"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn-pri btn-sm" onclick="parsePaste()">解析粘贴内容</button>
+          <button class="btn-ghost btn-sm" onclick="clearPaste()">清空</button>
+        </div>
+      </div>
+      <div class="card">
+        <b>预检规则</b>
+        <ul class="muted" style="font-size:13px;padding-left:18px">
+          <li>单文件 ≤40MB、≤600 页；单批 ≤500MB、≤50 篇</li>
+          <li><span class="tooltip" data-tip="知网 CAJ 格式本产品不支持，可到知网重新导出 PDF 后上传">CAJ 不支持</span>；密码 PDF 拦截；损坏 PDF 入失败清单</li>
+          <li>重复文献自动合并（按 DOI → 标题 → 文件哈希）</li>
+          <li>扫描版自动 OCR；仅题录标「低证据」，不单独支撑选题结论</li>
+        </ul>
+      </div>
+    </div>
+    <div id="precheckArea" style="display:none">
+      <h2>预检结果（原型演示：按文件名/大小规则判断，不读取正文）</h2>
+      <table id="precheckTable">
+        <tr><th>#</th><th>文件名</th><th>大小</th><th>预检结论</th><th>处理</th></tr>
+      </table>
+      <p class="muted" style="font-size:12px" id="precheckSummary"></p>
+      <div class="flex-end">
+        <button class="btn-ghost" onclick="closePrecheck()">返回修改</button>
+        <button class="btn-pri" id="startParseBtn" onclick="startParse()">开始解析（共 <span id="validCount">0</span> 篇）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 解析确认 -->
+  <section class="page" id="pg-parse" data-page="parse">
+    <h1>确认点① · 解析确认</h1>
+    <p class="sub">核对每篇文献的解析结果；修改任一条目将触发「受影响结论重算」（原型演示提示）。也可以直接跳过。</p>
+    <div id="parseList"></div>
+    <div class="flex-end">
+      <button class="btn-ghost" onclick="goPage('import')">返回上一步</button>
+      <button class="btn-pri" onclick="skipParse()">全部没问题，跳过</button>
+      <button class="btn-pri" onclick="confirmParse()">确认并进入缺口分析</button>
+    </div>
+  </section>
+
+  <!-- 缺口确认 -->
+  <section class="page" id="pg-gap" data-page="gap">
+    <h1>确认点② · 缺口确认</h1>
+    <p class="sub">查看、删除或补充研究缺口。删除/新增缺口后，候选选题将自动重算。也可以直接跳过。</p>
+    <div id="gapList"></div>
+    <div class="card" id="addGapCard">
+      <b>补充一个缺口（选填）</b>
+      <div class="row" style="margin-top:8px">
+        <select id="gapType" style="max-width:180px">
+          <option value="矛盾">类型：观点矛盾</option>
+          <option value="局限">类型：方法/结论局限</option>
+          <option value="空白">类型：本批未覆盖</option>
+        </select>
+        <input type="text" id="gapText" placeholder="缺口陈述（如：本批文献均未讨论边缘设备上的实时推理）">
+        <button class="btn-pri" onclick="addGap()">添加</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:6px">自定义缺口无原文依据，将标注「用户提出·待核验」</p>
+    </div>
+    <div class="flex-end">
+      <button class="btn-ghost" onclick="goPage('parse')">返回上一步</button>
+      <button class="btn-pri" onclick="skipGap()">跳过（按 AI 识别结果）</button>
+      <button class="btn-pri" onclick="confirmGap()">确认并进入选题偏好</button>
+    </div>
+  </section>
+
+  <!-- 选题偏好 -->
+  <section class="page" id="pg-pref" data-page="pref">
+    <h1>确认点③ · 选题偏好</h1>
+    <p class="sub">选定候选数量、研究方向与报告模板；修改偏好将触发选题重算（模板切换只重排版）。也可以直接跳过。</p>
+    <div class="grid2">
+      <div class="card">
+        <b>候选选题数量</b>
+        <div class="row" style="margin-top:8px">
+          <label><input type="radio" name="nTop" value="3"> 3 个</label>
+          <label><input type="radio" name="nTop" value="4"> 4 个</label>
+          <label><input type="radio" name="nTop" value="5" checked> 5 个（默认）</label>
+        </div>
+      </div>
+      <div class="card">
+        <b>研究方向（选填，≤100 字）</b>
+        <input type="text" id="direction" placeholder="如：小样本条件下的图像分割" style="margin-top:8px">
+      </div>
+      <div class="card">
+        <b>报告模板</b>
+        <div class="row" style="margin-top:8px">
+          <label><input type="radio" name="tpl" value="开题" checked> 学位论文开题（10 章，默认）</label>
+          <label><input type="radio" name="tpl" value="期刊"> 期刊小论文选题（6 章）</label>
+        </div>
+      </div>
+      <div class="card">
+        <b>选择自备文件回顾</b>
+        <p class="muted" style="font-size:12px" id="prefFileCount">当前任务：未导入文件</p>
+        <a class="anchor" href="#import" data-pg="import">返回导入页查看清单</a>
+      </div>
+    </div>
+    <div class="flex-end">
+      <button class="btn-ghost" onclick="goPage('gap')">返回上一步</button>
+      <button class="btn-pri" onclick="skipPref()">跳过（按默认值）</button>
+      <button class="btn-pri" onclick="confirmPref()">确认并开始选题推导</button>
+    </div>
+  </section>
+
+  <!-- 分析进度 -->
+  <section class="page" id="pg-progress" data-page="progress">
+    <h1>分析进行中</h1>
+    <p class="sub" id="progSub">解析 0/12 → 缺口分析 → 选题推导 · 预估约 3.6 分钟（按 3 分钟/10 篇线性估）</p>
+    <div class="card">
+      <div class="prog"><div id="progBar"></div></div>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <span class="muted" id="progStep">准备中…</span>
+        <span class="muted" id="progPct">0%</span>
+      </div>
+    </div>
+    <div class="card">
+      <b>中断说明</b>
+      <p class="muted">关闭页面不会中断任务，服务端会继续执行；重新打开后可从断点恢复。</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn-ghost" onclick="simInterrupt()">模拟浏览器关闭</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 报告 -->
+  <section class="page" id="pg-report" data-page="report">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h1>研究缺口与选题报告</h1>
+        <p class="sub" id="reportMeta">模板：开题 · 基于 12 篇文献 · 生成于刚刚</p>
+      </div>
+      <div class="row">
+        <select id="tplSwitch" onchange="switchTpl()" style="max-width:160px">
+          <option value="开题" selected>开题模板（10 章）</option>
+          <option value="期刊">期刊模板（6 章）</option>
+        </select>
+        <button class="btn-pri" onclick="exportMD()">导出 Markdown</button>
+        <button class="btn-pri" onclick="exportDoc()">导出 Word</button>
+        <button class="btn-sec" onclick="openAsk()">追问报告</button>
+      </div>
+    </div>
+    <div id="staleBanner" style="display:none" class="tip">⚠ 你在确认点修改过内容，本报告为修改前版本，已过期。点击「重新生成报告」获取最新版。</div>
+    <div id="reportBody"></div>
+  </section>
+
+  <!-- 账单与用量 -->
+  <section class="page" id="pg-bill" data-page="bill">
+    <h1>账单与用量</h1>
+    <p class="sub">成本硬上限：本月累计 80 元预警、100 元停止新任务（进行中的任务不中断）。</p>
+    <div class="grid2">
+      <div class="card">
+        <b>本月用量</b>
+        <p style="font-size:26px;margin:8px 0" id="billBig">67.50 元 <span class="muted" style="font-size:13px">/ 上限 100 元</span></p>
+        <div class="prog"><div id="billBar" style="width:67.5%;background:var(--warn)"></div></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn-ghost btn-sm" onclick="simBudget(80)">模拟达到 80 元（预警）</button>
+          <button class="btn-ghost btn-sm" onclick="simBudget(100)">模拟达到 100 元（熔断）</button>
+        </div>
+        <p class="muted" id="billStatus" style="margin-top:8px">状态：正常</p>
+      </div>
+      <div class="card">
+        <b>成本构成提示</b>
+        <ul class="muted" style="font-size:13px;padding-left:18px">
+          <li>解析按页计费（云端托管服务）</li>
+          <li>大模型按 token 计费（两阶段流水线控制预算）</li>
+          <li>追问每轮计入账单</li>
+        </ul>
+      </div>
+    </div>
+    <h2>用量日志（原型演示）</h2>
+    <table>
+      <tr><th>时间</th><th>任务</th><th>说明</th><th>费用</th></tr>
+      <tr><td>11-29 09:12</td><td>电池热管理·期刊选题（18 篇）</td><td>解析+抽取+聚合+报告（中断后恢复）</td><td>18.40 元</td></tr>
+      <tr><td>11-28 21:04</td><td>深度学习图像分割·开题（12 篇）</td><td>全流程 + 6 轮追问</td><td>21.10 元</td></tr>
+      <tr><td>11-26 15:37</td><td>故障诊断·开题（30 篇）</td><td>全流程 + 2 轮追问</td><td>28.00 元</td></tr>
+    </table>
+  </section>
+
+</div>
+
+<div class="foot">
+  选题助手 Lite · 交互原型 v0.1 —— 依据《04-PRD.md》v0.2 制作；本原型仅演示交互流程，分析内容为示例数据；自备文件只读取文件名/大小/类型，不读取正文。
+</div>
+
+<!-- 追问侧栏 -->
+<div class="modal-bg" id="askPanel">
+  <div class="modal">
+    <h3>追问报告 <button class="btn-ghost btn-sm" style="float:right" onclick="closeAsk()">收起</button></h3>
+    <p class="muted" style="font-size:12px">回答仅基于本批文献的锚点；本批无法回答时会明示，不编造。当前会话轮次：<span id="askRounds">0</span>/20</p>
+    <div class="chat" id="chatBox"></div>
+    <div class="row">
+      <input type="text" id="askInput" placeholder="例如：这些文献在方法上有什么矛盾？" onkeydown="if(event.key==='Enter')sendAsk()">
+      <button class="btn-pri" onclick="sendAsk()">发送</button>
+    </div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">
+      <button class="btn-ghost btn-sm" onclick="quickAsk('这些文献在方法上有什么矛盾？')">方法矛盾？</button>
+      <button class="btn-ghost btn-sm" onclick="quickAsk('作者们承认的局限有哪些？')">局限有哪些？</button>
+      <button class="btn-ghost btn-sm" onclick="quickAsk('哪个方向还没人做？')">空白在哪？</button>
+      <button class="btn-ghost btn-sm" onclick="quickAsk('这个缺口还有谁提过？')">谁提过？</button>
+      <button class="btn-ghost btn-sm" onclick="quickAsk('帮我写一段绪论')">帮我写一段绪论</button>
+    </div>
+  </div>
+</div>
+
+<!-- 锚点弹窗 -->
+<div class="modal-bg" id="anchorModal">
+  <div class="modal">
+    <h3>原文锚点</h3>
+    <div id="anchorBody"></div>
+    <div class="flex-end"><button class="btn-sec" onclick="closeModal('anchorModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal-bg" id="genModal">
+  <div class="modal">
+    <h3 id="genTitle"></h3>
+    <div id="genBody"></div>
+    <div class="flex-end"><button class="btn-sec" onclick="closeModal('genModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 确认弹窗（替代浏览器原生 confirm，兼容内嵌预览环境） -->
+<div class="modal-bg" id="cfmModal">
+  <div class="modal">
+    <h3>请确认</h3>
+    <div id="cfmBody"></div>
+    <div class="flex-end"><button class="btn-sec" onclick="closeModal('cfmModal')">取消</button><button class="btn-pri" onclick="confirmYes()">确定</button></div>
+  </div>
+</div>
+
+<div class="toastbox" id="toastbox"></div>
+
+<script>
+/* ===== 示例数据（依据 PRD v0.2 的锚点模型与报告大纲） ===== */
+var PAPERS=[
+ {id:1,title:"基于 CNN 的路面裂缝语义分割方法",author:"王磊 等",year:2023,doi:"10.1016/j.conbuildmat.2023.135111",pages:14,kind:"text",
+  elems:{q:"如何提升路面裂缝分割的像素级精度？",m:"U-Net + 注意力机制，自建 5000 张图像数据集",c:"mIoU 达 86.3%，优于基线 4.1%",l:"模型在雨天低照度图像上精度下降明显（作者自述）"},
+  anchors:[{p:5,t:"现有方法在低照度条件下的分割精度普遍不足，本文提出的注意力机制部分缓解了该问题。"}], low:false},
+ {id:2,title:"基于 Transformer 的路面病害检测研究",author:"李娜 等",year:2024,doi:"10.1109/TITS.2024.3355121",pages:16,kind:"text",
+  elems:{q:"Transformer 能否替代 CNN 用于路面病害检测？",m:"Swin-Transformer + 自监督预训练",c:"检测 mAP 达 91.2%，大幅超越 CNN 基线",l:"计算量约为 CNN 方案 3 倍，难以部署到边缘设备（作者自述）"},
+  anchors:[{p:7,t:"实验表明 Transformer 结构在本任务上全面优于 CNN，与文献[1]的结论相反。"}], low:false},
+ {id:3,title:"低照度路面图像增强与分割联合框架",author:"张伟",year:2024,doi:"10.1016/j.patcog.2024.110245",pages:12,kind:"text",
+  elems:{q:"低照度条件下的分割精度能否提升？",m:"图像增强 + 分割端到端联合训练",c:"低照度场景 mIoU 提升 9.7%",l:"增强模块引入额外延迟，实时性不足（作者自述）"},
+  anchors:[{p:9,t:"联合框架在低照度下取得显著提升，但额外延迟使其难以满足实时巡检需求。"}], low:false},
+ {id:4,title:"小样本路面缺陷识别综述",author:"赵强 等",year:2022,doi:"10.11896/jsjkx.2022.05.001",pages:10,kind:"text",
+  elems:{q:"小样本学习在路面缺陷识别中的应用现状",m:"文献综述，覆盖 2018-2022 年 87 篇论文",c:"归纳出数据增强、元学习、迁移学习三条技术路线",l:"指出三条路线均依赖大量辅助数据，跨域迁移未验证"},
+  anchors:[{p:6,t:"现有小样本方法均依赖与目标域相似的辅助数据集，跨域场景（如沥青路到混凝土路）的迁移能力尚未得到验证。"}], low:false},
+ {id:5,title:"混凝土路面裂缝跨域识别实验",author:"陈晨 等",year:2023,doi:"10.3390/app13116699",pages:11,kind:"text",
+  elems:{q:"跨域迁移后识别精度会损失多少？",m:"域自适应 + 目标域少量微调",c:"跨域精度损失 12%，微调后恢复至 84%",l:"完全无目标域标注时精度仍不足 70%"},
+  anchors:[{p:8,t:"无标注目标域条件下精度降至 68%，离工程可用仍有距离。"}], low:false},
+ {id:6,title:"路面病害检测的实时性优化研究",author:"刘洋",year:2024,doi:"10.1109/ACCESS.2024.3388221",pages:13,kind:"text",
+  elems:{q:"如何满足车载端实时检测？",m:"模型剪枝 + 知识蒸馏 + TensorRT 部署",c:"推理延迟降至 23ms/帧",l:"压缩后精度损失 3.2%，长尾类别损失更明显"},
+  anchors:[{p:10,t:"剪枝后长尾类别（如龟裂）检测精度下降 8.9%，仍需针对性补偿。"}], low:false},
+ {id:7,title:"基于无人机影像的道路病害自动巡检系统",author:"周敏 等",year:2023,doi:"10.1016/j.autcon.2023.104977",pages:15,kind:"text",
+  elems:{q:"无人机巡检全流程如何自动化？",m:"无人机采集 + 云端检测 + 报告生成",c:"巡检效率较人工提升 6 倍",c2:"",l:"云端处理依赖网络，无网络区域无法作业（作者自述）"},
+  anchors:[{p:11,t:"系统依赖稳定的网络连接上传影像，偏远路段需回程后处理，实时性受限。"}], low:false},
+ {id:8,title:"路面材料疲劳寿命预测的深度学习框架",author:"吴涛 等",year:2024,doi:"10.1016/j.cma.2024.116823",pages:18,kind:"text",
+  elems:{q:"深度学习能否替代传统疲劳寿命预测模型？",m:"物理信息神经网络（PINN）",c:"预测误差较经验公式降低 31%",l:"训练数据来自单一省份试验段，地域泛化性未验证"},
+  anchors:[{p:13,t:"本框架的泛化性仅在单一地区数据上验证，其他气候区的适用性有待检验。"}], low:false},
+ {id:9,title:"多源数据融合的疲劳寿命预测",author:"郑浩",year:2022,doi:"10.1061/(ASCE)MT.1943-5533.0004512",pages:12,kind:"text",
+  elems:{q:"多源数据能否提升疲劳预测精度？",m:"贝叶斯融合 + 梯度提升",c:"多源融合误差降低 18%",l:"数据缺失时融合失效，无缺失处理方案"},
+  anchors:[{p:7,t:"传感器缺失率超过 30% 时模型性能急剧下降，本文未给出处理方案。"}], low:false},
+ {id:10,title:"电动车辆电池热管理研究进展综述",author:"孙丽 等",year:2023,doi:"10.1016/j.est.2023.107760",pages:20,kind:"text",
+  elems:{q:"电池热管理技术的整体进展如何？",m:"文献综述，覆盖液冷/相变/热管三类",c:"归纳三类技术适用区间",l:"指出快充场景下的瞬时热失控机理研究不足"},
+  anchors:[{p:15,t:"现有研究集中于稳态工况，快充瞬时温升的机理与抑制策略仍缺乏系统研究。"}], low:false},
+ {id:11,title:"扫描版老文献：沥青路面早期病害自动识别方法（1998）",author:"匿名",year:1998,doi:"",pages:6,kind:"scan",
+  elems:{q:"早期病害识别采用何种方法？",m:"图像二值化 + 形态学处理（OCR 提取）",c:"实现裂缝粗定位",l:"未报告（原文未提供局限章节）"},
+  anchors:[{p:3,t:"（OCR 文本）本文提出一种基于形态学的裂缝粗定位方法……"}], low:false},
+ {id:12,title:"仅题录示例：桥梁表观病害无人机检测技术规范综述",author:"待核验",year:2021,doi:"10.3969/j.issn.1671-2579.2021.03.012",pages:0,kind:"bib",
+  elems:{q:"（仅题录，无全文）",m:"未获取",c:"未获取",l:"未获取"},
+  anchors:[], low:true}
+];
+var GAPS=[
+ {id:"G1",type:"矛盾",conf:"高",text:"CNN 与 Transformer 在本批路面病害识别任务上的优劣结论相反（文献1 vs 文献2）",refs:[1,2],low:false},
+ {id:"G2",type:"局限",conf:"高",text:"实时性与精度的矛盾：文献3、6 分别解决单侧，未见两者兼顾的方案",refs:[3,6],low:false},
+ {id:"G3",type:"空白",conf:"中",text:"本批文献均未覆盖「无目标域标注」的跨域迁移场景（文献5 仅实验至 68%）",refs:[5],low:false},
+ {id:"G4",type:"局限",conf:"中",text:"疲劳寿命预测模型的地区泛化性未验证（文献8、9 均自述局限）",refs:[8,9],low:false},
+ {id:"G5",type:"空白",conf:"低",text:"快充场景下的瞬时热失控机理研究不足（文献10 综述指出）",refs:[10],low:false},
+ {id:"G6",type:"局限",conf:"低",text:"仅题录文献（#12）为规范综述，无法给出句子级锚点，标注为低证据",refs:[12],low:true}
+];
+var TOPICS=[
+ {n:1,title:"无标注目标域的路面病害跨域识别方法研究",q:"如何在不依赖目标域标注的条件下，将路面病害模型跨域部署？",gap:"G3",refs:[4,5,6],
+  novel:"将文献4 的迁移学习路线与文献6 的轻量化技术结合，面向完全无标注目标域设计补偿策略（相对本批所引文献）",feas:"数据：公开跨域数据集可得；方法：迁移学习成熟度高；资源：个人工作站可完成训练",risk:"无标注精度下限未知，可能达不到工程可用（文献5 报告 68%）",rec:"文献4（综述）、文献5（跨域实验）、文献6（轻量化）"},
+ {n:2,title:"兼顾实时性与精度的轻量路面分割框架",q:"如何在不显著损失精度的前提下满足车载端实时性？",gap:"G2",refs:[2,3,6],
+  novel:"把文献3 的低照度增强与文献6 的蒸馏压缩组合，形成「增强-压缩」联合训练框架",feas:"数据：文献1 公开数据集可申请；方法：组合创新可行；资源：需 GPU 训练（约一周）",risk:"增强与压缩目标可能冲突，精度下限需实测",rec:"文献3（联合框架）、文献6（实时化）、文献2（Transformer 基线）"},
+ {n:3,title:"基于 PINN 的多气候区疲劳寿命泛化预测",q:"物理信息神经网络能否跨气候区泛化？",gap:"G4",refs:[8,9],
+  novel:"在文献8 的 PINN 框架中引入气候区物理约束，替代单一地区训练数据假设",feas:"数据：需补充第二地区实测数据（本批文献未覆盖，标注待核验）；方法：PINN 成熟；资源：云端训练",risk:"数据可得性是最大不确定项",rec:"文献8（PINN）、文献9（多源融合）"},
+ {n:4,title:"快充瞬时温升机理与抑制策略研究",q:"快充场景瞬时热失控的机理与抑制？",gap:"G5",refs:[10],
+  novel:"本批仅一篇综述涉及（文献10），可直接作为开题切入点，需补充电池热方向文献后再定",feas:"数据：需电池实验平台（待核验）；方法：综述已给出路线",risk:"本批文献仅 1 篇支撑，证据强度低，建议补充文献后重跑",rec:"文献10（综述）"},
+ {n:5,title:"低证据示例：桥梁表观病害无人机检测标准化研究",q:"（基于仅题录文献的选题示例）",gap:"G6",refs:[12],
+  novel:"待核验（无全文锚点）",feas:"待核验",risk:"本选题由低证据文献支撑，按规则不得单独作为选题依据，仅供演示标注效果",rec:"文献12（仅题录）"}
+];
+var REPORT_KAI = {
+  meta:{tpl:"开题",n:12,t:"深度学习图像分割·开题报告"},
+  abstract:"本批 12 篇文献围绕路面病害识别与材料疲劳两条线展开。识别出 5 条研究缺口（矛盾 1、局限 2、空白 2）与 1 条低证据缺口，推导 5 个候选选题（其中 1 个为低证据演示）。推荐优先考虑选题 1 与选题 2。",
+  context:"路面病害自动识别经历「形态学（1998）→ CNN（2023）→ Transformer（2024）」三代方法演进；疲劳预测从经验公式走向物理信息神经网络。",
+  overview:"12 篇：文本型 10、扫描版 1、仅题录 1；主题分布：图像识别 8 篇、材料疲劳 3 篇、热管理 1 篇。",
+  gapNote:"",
+  methodNote:"本报告由 AI 基于本批文献自动生成；缺口与选题结论均有锚点可核；标注「待核验」的内容为 AI 推断。分析范围仅限本批文献集，不构成领域级查新结论。",
+  disclaimer:"结论基于本批文献集（12 篇），不代表领域全貌；「空白」指本批文献未覆盖，不构成领域级「无人研究」结论。"
+};
+var REPORT_QI = {
+  meta:{tpl:"期刊",n:12,t:"路面病害识别研究选题简报"},
+  abstract:"本批 12 篇文献识别出 5 条研究缺口，推导 5 个候选选题（1 个低证据演示）。推荐选题 1、2 供期刊论文写作参考。",
+  gapNote:"（期刊模板：研究背景章节省略，详见开题模板）",
+  methodNote:"本报告由 AI 基于本批文献自动生成；结论均有锚点可核；「待核验」为 AI 推断。分析范围仅限本批文献集。",
+  disclaimer:"结论基于本批文献集（12 篇），不构成领域级查新结论。"
+};
+
+/* ===== 状态 ===== */
+var S=null;
+function freshState(){return {step:"home",files:[],papers:[],parsed:false,gaps:[],topics:[],reportDone:false,tpl:"开题",edited:false,askRounds:0,budget:67.5,budgetState:"normal",running:false};}
+function save(){try{localStorage.setItem("xthelper_state",JSON.stringify(S));}catch(e){}}
+function load(){try{var raw=localStorage.getItem("xthelper_state");if(raw){S=JSON.parse(raw);return true;}}catch(e){}return false;}
+
+/* ===== 基础 UI ===== */
+function toast(msg){var t=document.createElement("div");t.className="toast";t.textContent=msg;document.getElementById("toastbox").appendChild(t);setTimeout(function(){t.remove();},2600);}
+function openModal(id){document.getElementById(id).classList.add("on");}
+function closeModal(id){document.getElementById(id).classList.remove("on");}
+var _confirmCb=null;
+function confirmDlg(msg,cb){_confirmCb=cb;document.getElementById("cfmBody").textContent=msg;openModal("cfmModal");}
+function confirmYes(){closeModal("cfmModal");var cb=_confirmCb;_confirmCb=null;if(cb)cb();}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function pageOf(el){var a=el.closest("a[data-pg]");if(a){goPage(a.getAttribute("data-pg"));}}
+function bindNav(){document.querySelectorAll("a[data-pg]").forEach(function(a){a.onclick=function(e){e.preventDefault();goPage(a.getAttribute("data-pg"));};});}
+function goPage(pg){S.step=pg;save();render();window.scrollTo(0,0);}
+function render(){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});
+  var t=document.getElementById("pg-"+S.step);if(t)t.classList.add("on");
+  document.querySelectorAll("#topnav a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-pg")===S.step);});
+  var _bv=document.getElementById("budgetVal");
+  if(_bv)_bv.textContent=S.budget.toFixed(2);
+  if(S.budgetState==="warn"){document.getElementById("budgetChip").innerHTML='本月费用：<b id="budgetVal">'+S.budget.toFixed(2)+'</b> 元 · <span style="color:var(--warn)">⚠ 已预警</span>';}
+  else if(S.budgetState==="stop"){document.getElementById("budgetChip").innerHTML='本月费用：<b id="budgetVal">'+S.budget.toFixed(2)+'</b> 元 · <span style="color:var(--bad)">✕ 已熔断</span>';}
+  else{document.getElementById("budgetChip").innerHTML='本月费用：<b id="budgetVal">'+S.budget.toFixed(2)+'</b> 元 / 上限 100 元';}
+  if(S.step==="parse")renderParse();
+  if(S.step==="gap")renderGap();
+  if(S.step==="report")renderReport();
+  if(S.step==="bill")renderBill();
+  if(S.step==="pref"){document.getElementById("prefFileCount").textContent="当前任务："+(S.files.length?S.files.length+" 个文件："+S.files.slice(0,3).map(function(f){return f.name;}).join("、")+(S.files.length>3?" 等":""):"未导入文件");}
+  if(S.step==="progress"){
+    if(S.reportDone){
+      document.getElementById("progBar").style.width="100%";
+      document.getElementById("progPct").textContent="100%";
+      document.getElementById("progStep").textContent="分析已完成：请到「报告」页查看";
+    }else if(S.papers.length&&!progTimer){startProgress();}
+    else if(!S.papers.length&&!progTimer){
+      document.getElementById("progStep").textContent="尚未导入文献";
+      document.getElementById("progSub").innerHTML='尚未导入文献：点下面按钮开始，或回首页导入自备文献<br><button class="btn-pri" style="margin-top:10px" onclick="useDemo()">使用示例文献开始</button>';
+    }
+  }
+  save();
+}
+
+/* ===== 首页 ===== */
+function useDemo(){
+  S.papers=PAPERS.map(function(p){return JSON.parse(JSON.stringify(p));});
+  S.files=PAPERS.map(function(p){return {name:p.title+".pdf",size:1.2+Math.round(Math.random()*30)/10,ok:true,note:"示例文献",kind:p.kind};});
+  S.parsed=false;S.reportDone=false;S.gaps=GAPS.map(function(g){return JSON.parse(JSON.stringify(g));});S.topics=[];S.tpl="开题";S.edited=false;
+  toast("已载入 12 篇示例文献（含扫描版 1 篇、仅题录 1 条）");
+  goPage("import");showPrecheck();
+}
+function goImport(){goPage("import");}
+function resumeTask(){toast("原型演示：已从断点恢复「电池热管理·期刊选题」任务，进度保留至缺口分析");goPage("gap");}
+
+/* ===== 导入 ===== */
+function handleFiles(fl){
+  var list=Array.prototype.slice.call(fl);
+  S.files=list.map(function(f){
+    var ext=(f.name.split(".").pop()||"").toLowerCase();
+    var ok=true,note="",kind="text";
+    if(ext==="caj"){ok=false;note="CAJ 格式不支持：请到知网重新导出 PDF 后上传";kind="caj";}
+    else if(f.size>40*1024*1024){ok=false;note="超过 40MB：请压缩或拆分后上传";}
+    else if(!["pdf","bib","ris","csv","txt"].includes(ext)){ok=false;note="格式不支持（原型按扩展名判断）";}
+    else if(ext!=="pdf"){kind="bib";note="题录文件：将按题录导入（低证据）";}
+    else{note="待解析";}
+    return {name:f.name,size:+(f.size/1024/1024).toFixed(2),ok:ok,note:note,kind:kind};
+  });
+  var seen={};
+  S.files.forEach(function(f){
+    var key=f.name.replace(/[\s_-]/g,"").toLowerCase();
+    if(seen[key]&&f.ok){f.dup=true;}
+    seen[key]=1;
+  });
+  var okN=S.files.filter(function(f){return f.ok;}).length;
+  if(okN>50){toast("超过 50 篇上限：仅保留前 50 篇，其余拒绝");}
+  showPrecheck();
+}
+function importBibDemo(){
+  S.files=[
+    {name:"references_bibtex_知网导出.bib",size:0.05,ok:true,note:"题录文件：将按题录导入（低证据）",kind:"bib"},
+    {name:"深度学习综述.ris",size:0.03,ok:true,note:"题录文件：将按题录导入（低证据）",kind:"bib"},
+    {name:"旧论文扫描版.pdf",size:8.4,ok:true,note:"扫描版：将自动 OCR",kind:"scan"},
+    {name:"待读论文A.pdf",size:3.1,ok:true,note:"待解析",kind:"text"},
+    {name:"待读论文B.pdf",size:2.7,ok:true,note:"待解析",kind:"text"},
+    {name:"加密论文集.pdf",size:15.2,ok:false,note:"密码 PDF：请解锁后重新上传"}
+  ];
+  toast("已模拟导入 6 个题录/文件（含 1 个密码 PDF 拦截演示）");
+  showPrecheck();
+}
+function parsePaste(){
+  var t=document.getElementById("pasteText").value.trim();
+  if(!t){toast("请先粘贴内容");return;}
+  var lines=t.split(/[\n,，]+/).filter(function(x){return x.trim();});
+  S.files=lines.slice(0,50).map(function(x,i){
+    var isDoi=/10\.\d{4,9}\//.test(x);
+    return {name:(isDoi?"DOI":"标题")+"："+x.trim().slice(0,30)+(x.trim().length>30?"…":""),size:0,ok:true,note:isDoi?"粘贴 DOI：将联网补全题录":"粘贴文本：将按题录导入（低证据）",kind:"bib"};
+  });
+  toast("已解析粘贴内容，共 "+S.files.length+" 条");
+  showPrecheck();
+}
+function clearPaste(){document.getElementById("pasteText").value="";toast("已清空");}
+function showPrecheck(){
+  var tb=document.getElementById("precheckTable");
+  var rows="<tr><th>#</th><th>文件名</th><th>大小</th><th>预检结论</th><th>处理</th></tr>";
+  var okN=0,dupN=0,failN=0;
+  S.files.forEach(function(f,i){
+    var st;
+    if(f.dup){st='<span class="badge b-low">重复·已合并</span>';dupN++;}
+    else if(!f.ok){st='<span class="badge b-x">拦截</span>';failN++;}
+    else if(f.kind==="scan"){st='<span class="badge b-info">扫描版·OCR</span>';okN++;}
+    else if(f.kind==="bib"){st='<span class="badge b-low">低证据</span>';okN++;}
+    else{st='<span class="badge b-hi">通过</span>';okN++;}
+    rows+="<tr><td>"+(i+1)+"</td><td>"+esc(f.name)+(f.dup?' <span class="fade-tag">与已有文件重复</span>':"")+"</td><td>"+f.size+" MB</td><td>"+st+"</td><td>"+esc(f.note)+"</td></tr>";
+  });
+  tb.innerHTML=rows;
+  document.getElementById("precheckSummary").textContent="共 "+S.files.length+" 个文件：通过 "+okN+"、重复合并 "+dupN+"、拦截 "+failN+"。原型不解析正文，通过的文件进入下一步演示。";
+  document.getElementById("validCount").textContent=okN;
+  document.getElementById("startParseBtn").disabled=(okN===0||S.budgetState==="stop");
+  document.getElementById("precheckArea").style.display="block";
+  document.getElementById("precheckArea").scrollIntoView({behavior:"smooth"});
+}
+function closePrecheck(){document.getElementById("precheckArea").style.display="none";}
+function startParse(){
+  if(S.budgetState==="stop"){toast("本月费用已达上限 100 元，新任务已停止（进行中的任务不受影响）");return;}
+  var okN=S.files.filter(function(f){return f.ok&&!f.dup;}).length;
+  S.papers=DEMO_PARSE_SLICE(okN);
+  S.parsed=false;S.reportDone=false;S.edited=false;
+  toast("预检通过 "+okN+" 篇，开始解析（原型演示）");
+  goPage("parse");
+}
+function DEMO_PARSE_SLICE(n){
+  var out=[];for(var i=0;i<Math.min(n,12);i++){out.push(JSON.parse(JSON.stringify(PAPERS[i])));}return out;
+}
+
+/* ===== 解析确认 ===== */
+function renderParse(){
+  var el=document.getElementById("parseList");
+  var html="";
+  if(!S.papers.length){
+    el.innerHTML='<div class="tip tip-info">尚无解析数据：请先到「导入」页开始一个任务（示例或自备文件），再回到本页。</div><div class="row"><button class="btn-pri" onclick="useDemo()">使用示例文献开始</button><button class="btn-sec" onclick="goImport()">选择自备文件</button></div>';
+    return;
+  }
+  S.papers.forEach(function(p){
+    html+='<div class="card" id="paper-'+p.id+'"><div class="row" style="justify-content:space-between">'
+      +'<b>#'+p.id+' '+esc(p.title)+'</b>'
+      +'<span>'+(p.kind==="scan"?'<span class="badge b-info">扫描版·OCR</span> ':p.low?'<span class="badge b-low">仅题录·低证据</span> ':'<span class="badge b-hi">全文</span> ')
+      +'<span class="muted">'+p.author+' · '+p.year+' · '+p.pages+' 页</span></span></div>'
+      +'<table style="margin-top:8px"><tr><th style="width:90px">研究问题</th><td>'+esc(p.elems.q)+'</td></tr>'
+      +'<tr><th>方法</th><td>'+esc(p.elems.m)+'</td></tr>'
+      +'<tr><th>结论</th><td>'+esc(p.elems.c)+'</td></tr>'
+      +'<tr><th>局限·未来</th><td>'+esc(p.elems.l)+'</td></tr></table>'
+      +(p.anchors.length?'<p style="margin-top:6px"><span class="anchor" onclick=\'openAnchor('+p.id+')\'>查看原文锚点（p.'+p.anchors[0].p+'）</span></p>':"")
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn-ghost btn-sm" onclick="editElem('+p.id+',\'q\')">改研究问题</button>'
+      +'<button class="btn-ghost btn-sm" onclick="editElem('+p.id+',\'l\')">改局限</button>'
+      +'<button class="btn-danger btn-sm" onclick="dropPaper('+p.id+')">移除本篇</button>'
+      +'</div></div>';
+  });
+  el.innerHTML=html;
+}
+function editElem(id,field){
+  var p=S.papers.find(function(x){return x.id===id;});
+  var v=prompt("修改后该条目及受影响结论将重算（原型演示）。新值：",p.elems[field]);
+  if(v===null)return;
+  p.elems[field]=v;S.edited=true;save();
+  toast("已修改 #"+id+" 的条目；受影响结论将重算（原型演示提示）");
+  renderParse();
+}
+function dropPaper(id){
+  confirmDlg("移除 #"+id+" 后，全部缺口/选题将重算。确认移除？",function(){
+    S.papers=S.papers.filter(function(x){return x.id!==id;});
+    S.edited=true;save();
+    toast("已移除 #"+id+"；缺口与选题将重算");
+    renderParse();
+  });
+}
+function openAnchor(id){
+  var p=S.papers.find(function(x){return x.id===id;});
+  if(!p){toast("该文献不在当前任务中（原型演示：真实版将提示报告基于旧快照）");return;}
+  if(!p.anchors.length){toast("该文献为仅题录（低证据），无全文锚点");return;}
+  var a=p.anchors[0];
+  document.getElementById("anchorBody").innerHTML=
+    '<p class="muted">文献：'+esc(p.title)+'</p>'
+    +'<p class="muted" style="margin:4px 0">定位：第 '+a.p+' 页 · 第 2 段（原型演示：真实版将在 PDF 查看器中打开对应页并高亮区间）</p>'
+    +'<div class="card" style="margin-top:8px">「'+esc(a.t)+'」</div>'
+    +'<p class="muted" style="margin-top:8px;font-size:12px">锚点模型：{文献ID: '+p.id+', 页码: '+a.p+', 摘录: …, 证据等级: '+(p.low?"低证据":"全文")+'}（04-PRD 附录A）</p>';
+  openModal("anchorModal");
+}
+function openAnchorDemo(){
+  document.getElementById("anchorBody").innerHTML=
+    '<p class="muted">文献：王磊 等《基于 CNN 的路面裂缝语义分割方法》(2023)</p>'
+    +'<p class="muted" style="margin:4px 0">定位：第 5 页 · 第 2 段（原型演示：真实版将在 PDF 查看器中打开对应页并高亮区间）</p>'
+    +'<div class="card" style="margin-top:8px">「现有方法在低照度条件下的分割精度普遍不足，本文提出的注意力机制部分缓解了该问题。」</div>'
+    +'<p class="muted" style="margin-top:8px;font-size:12px">锚点模型：{文献ID, 页码, 区间, 摘录, 归一化文本, 哈希, 证据等级}（04-PRD 附录A）</p>';
+  openModal("anchorModal");
+}
+function showPrivacy(){
+  document.getElementById("genTitle").textContent="隐私说明（依据 04-PRD NFR N1）";
+  document.getElementById("genBody").innerHTML=
+    '<p>① 本产品仅将<b>已公开发表的文献</b>发送云端大模型处理；未公开/涉密材料请勿上传。</p>'
+    +'<p>② 大模型 API 方的数据保留政策以供应商为准，已在本页告知。</p>'
+    +'<p>③ 全部数据存储在本机磁盘；支持「一键删除全部数据」。</p>'
+    +'<p class="muted" style="font-size:12px">（原型演示：真实版在首次上传前会显示同样警示）</p>';
+  openModal("genModal");
+}
+function skipParse(){toast("已跳过解析确认（按解析结果继续）");goPage("gap");}
+function confirmParse(){toast("解析结果已确认");goPage("gap");}
+
+/* ===== 缺口确认 ===== */
+function renderGap(){
+  var el=document.getElementById("gapList");
+  var html="";
+  if(!S.gaps.length){
+    el.innerHTML='<div class="tip tip-info">尚无缺口数据：请先到「导入」页开始一个任务（示例或自备文件），再回到本页。</div><div class="row"><button class="btn-pri" onclick="useDemo()">使用示例文献开始</button><button class="btn-sec" onclick="goImport()">选择自备文件</button></div>';
+    return;
+  }
+  S.gaps.forEach(function(g){
+    html+='<div class="card"><div class="row" style="justify-content:space-between">'
+      +'<b><span class="badge '+(g.type==="矛盾"?"b-x":g.type==="局限"?"b-low":"b-info")+'">'+g.type+'</span> '
+      +esc(g.text)+(g.low?' <span class="badge b-low">低证据</span>':"")+'</b>'
+      +'<span class="muted">置信度：'+g.conf+'</span></div>'
+      +'<p style="margin-top:6px">依据：'+g.refs.map(function(r){return '<span class="anchor" onclick="openAnchor('+r+')">文献#'+r+'</span>';}).join("、")+'</p>'
+      +'<div class="row" style="margin-top:8px"><button class="btn-ghost btn-sm" onclick="noteGap(\''+g.id+'\')">加标注</button>'
+      +'<button class="btn-danger btn-sm" onclick="delGap(\''+g.id+'\')">删除此缺口（选题将重算）</button></div></div>';
+  });
+  el.innerHTML=html;
+}
+function addGap(){
+  var t=document.getElementById("gapText").value.trim();
+  if(!t){toast("请先填写缺口陈述");return;}
+  var ty=document.getElementById("gapType").value;
+  S.gaps.push({id:"U"+Date.now(),type:ty,conf:"用户提出",text:t,refs:[],low:false,user:true});
+  S.edited=true;save();
+  document.getElementById("gapText").value="";
+  toast("已添加自定义缺口（标注：用户提出·待核验）；选题将重算");
+  renderGap();
+}
+function delGap(id){
+  confirmDlg("删除后候选选题将重算。确认删除？",function(){
+    S.gaps=S.gaps.filter(function(g){return g.id!==id;});
+    S.edited=true;save();
+    toast("已删除缺口；选题将重算");
+    renderGap();
+  });
+}
+function noteGap(id){var v=prompt("为该缺口添加标注（保存在报告依据索引）：","");if(v===null){toast("已取消");return;}toast("标注已保存（原型演示）");}
+function skipGap(){toast("已跳过缺口确认（按 AI 识别结果）");goPage("pref");}
+function confirmGap(){toast("缺口已确认");goPage("pref");}
+
+/* ===== 选题偏好 ===== */
+function skipPref(){toast("已跳过（默认：5 个候选 / 开题模板）");runAnalysis();}
+function confirmPref(){
+  var n=document.querySelector('input[name="nTop"]:checked').value;
+  var tpl=document.querySelector('input[name="tpl"]:checked').value;
+  var dir=document.getElementById("direction").value.trim();
+  S.tpl=tpl;save();
+  toast("偏好已确认：候选 "+n+" 个 / "+tpl+" 模板"+(dir?" / 方向：「"+dir.slice(0,20)+"…」":""));
+  runAnalysis();
+}
+function runAnalysis(){goPage("progress");startProgress();}
+
+/* ===== 分析进度 ===== */
+var progTimer=null;
+function startProgress(){
+  if(progTimer)clearInterval(progTimer);
+  var n=S.papers.length,total=0;
+  var phases=[{label:"解析 "+0+"/"+n,to:40},{label:"缺口分析",to:75},{label:"选题推导 + 报告生成",to:100}];
+  var i=0;
+  S.running=true;save();
+  document.getElementById("progSub").textContent="解析 0/"+n+" → 缺口分析 → 选题推导 · 预估约 "+(n*3/10).toFixed(1)+" 分钟（按 3 分钟/10 篇线性估）";
+  progTimer=setInterval(function(){
+    total+=2+(Math.random()*3|0);
+    var cur=phases[i];
+    var label=cur.label;
+    if(i===0&&total<cur.to){label="解析 "+Math.min(Math.floor(total/cur.to*n)+1,n)+"/"+n;}
+    if(total>=cur.to){total=cur.to;i++;}
+    var bar=document.getElementById("progBar");bar.style.width=total+"%";
+    document.getElementById("progPct").textContent=total+"%";
+    document.getElementById("progStep").textContent=(i>=phases.length?"完成":phases[i].label.replace("解析 0","解析"));
+    if(total>=100){
+      clearInterval(progTimer);progTimer=null;S.running=false;
+      var _nt=document.querySelector('input[name="nTop"]:checked');
+      S.reportDone=true;S.topics=TOPICS.slice(0,Math.min(5,Number(_nt?_nt.value:5)||5));
+      save();
+      toast("分析完成！报告已生成");
+      setTimeout(function(){goPage("report");},600);
+    }
+  },260);
+}
+function simInterrupt(){
+  clearInterval(progTimer);progTimer=null;S.running=false;save();
+  document.getElementById("progBar").style.width="42%";
+  document.getElementById("progStep").textContent="已中断（模拟浏览器关闭）";
+  toast("已模拟浏览器关闭。真实版中任务落盘、服务端继续执行；重新打开自动恢复。");
+  setTimeout(function(){toast("原型演示：已从断点恢复，继续分析…");startProgress();},1800);
+}
+
+/* ===== 报告 ===== */
+function renderReport(){
+  if(!S.reportDone){
+    document.getElementById("reportMeta").textContent="尚未生成报告";
+    document.getElementById("staleBanner").style.display="none";
+    document.getElementById("reportBody").innerHTML='<div class="tip tip-info">尚无报告：请先完成「导入 → 三个确认点 → 分析进度」流程，报告生成后自动跳转本页。</div><div class="row"><button class="btn-pri" onclick="useDemo()">使用示例文献开始</button><button class="btn-sec" onclick="goImport()">选择自备文件</button></div>';
+    return;
+  }
+  var R=S.tpl==="开题"?REPORT_KAI:REPORT_QI;
+  document.getElementById("reportMeta").textContent="模板："+R.meta.tpl+" · 基于 "+R.meta.n+" 篇文献 · 生成于刚刚"+(S.edited?"（修改前版本，已过期）":"");
+  document.getElementById("tplSwitch").value=S.tpl;
+  document.getElementById("staleBanner").style.display=S.edited?"block":"none";
+  var gapHtml=S.gaps.map(function(g){
+    return '<div class="report-sec"><h4><span class="badge '+(g.type==="矛盾"?"b-x":g.type==="局限"?"b-low":"b-info")+'">'+g.type+'</span> '
+      +esc(g.text)+(g.low?' <span class="badge b-low">低证据</span>':g.user?' <span class="badge b-ai">用户提出·待核验</span>':"")+'</h4>'
+      +'<p class="meta">置信度：'+g.conf+' · 依据：'+(g.refs.length?g.refs.map(function(r){return '<span class="anchor" onclick="openAnchor('+r+')">文献#'+r+'</span>';}).join("、"):"无原文依据")+'</p></div>';
+  }).join("");
+  var topHtml=S.topics.map(function(t){
+    return '<div class="report-sec"><h4>选题 '+t.n+'：'+esc(t.title)+(t.gap==="G6"?' <span class="badge b-low">低证据演示</span>':"")+'</h4>'
+      +'<p><b>研究问题：</b>'+esc(t.q)+'</p>'
+      +'<p><b>缺口证据：</b><span class="anchor" onclick="jumpGap(\''+t.gap+'\')">缺口 '+t.gap+'</span>（'+t.refs.map(function(r){return '<span class="anchor" onclick="openAnchor('+r+')">文献#'+r+'</span>';}).join("、")+'）</p>'
+      +'<p><b>创新点：</b>'+esc(t.novel)+'</p>'
+      +'<p><b>可行性：</b>'+esc(t.feas)+'</p>'
+      +'<p><b>风险：</b>'+esc(t.risk)+'</p>'
+      +'<p><b>推荐文献：</b>'+esc(t.rec)+'</p></div>';
+  }).join("");
+  var body="";
+  if(S.tpl==="开题"){
+    body='<div class="report-sec"><h4>① 一页摘要</h4><p>'+esc(R.abstract)+'</p></div>'
+      +'<div class="report-sec"><h4>② 研究背景与本批文献脉络</h4><p>'+esc(R.context)+'</p></div>'
+      +'<div class="report-sec"><h4>③ 文献集概览</h4><p>'+esc(R.overview)+'</p></div>'
+      +'<div class="report-sec"><h4>④ 研究缺口（'+S.gaps.length+' 条）</h4>'+gapHtml+'</div>'
+      +'<div class="report-sec"><h4>⑤ 候选选题卡（'+S.topics.length+' 个）</h4>'+topHtml+'</div>'
+      +'<div class="report-sec"><h4>⑥ 选题对比表（怎么选判据）</h4><table><tr><th>选题</th><th>证据强度</th><th>可行性</th><th>适合场景</th></tr>'
+      +'<tr><td>选题1 跨域识别</td><td>强（3 篇支撑）</td><td>高</td><td>期刊/开题皆宜</td></tr>'
+      +'<tr><td>选题2 轻量框架</td><td>强（3 篇支撑）</td><td>高</td><td>工程落地导向</td></tr>'
+      +'<tr><td>选题3 PINN 泛化</td><td>中（2 篇支撑）</td><td>中（数据待核验）</td><td>开题·需补文献</td></tr>'
+      +'<tr><td>选题4 快充热失控</td><td>弱（1 篇支撑）</td><td>低（需实验平台）</td><td>建议补充文献后重跑</td></tr>'
+      +'<tr><td>选题5 低证据演示</td><td>低证据</td><td>待核验</td><td>演示标注效果</td></tr></table></div>'
+      +'<div class="report-sec"><h4>⑦ 依据索引（结论→锚点映射）</h4><p>G1→<span class="anchor" onclick="openAnchor(1)">文献#1 p.5</span>、<span class="anchor" onclick="openAnchor(2)">文献#2 p.7</span>；G2→<span class="anchor" onclick="openAnchor(3)">文献#3 p.9</span>、<span class="anchor" onclick="openAnchor(6)">文献#6 p.10</span>；G3→<span class="anchor" onclick="openAnchor(5)">文献#5 p.8</span>；G4→<span class="anchor" onclick="openAnchor(8)">文献#8 p.13</span>、<span class="anchor" onclick="openAnchor(9)">文献#9 p.7</span>；G5→<span class="anchor" onclick="openAnchor(10)">文献#10 p.15</span></p></div>'
+      +'<div class="report-sec"><h4>⑧ 引文清单（GB/T 7714-2015，节选）</h4><p class="muted" style="font-size:12px">[1] 王磊, 等. 基于 CNN 的路面裂缝语义分割方法[J]. Construction and Building Materials, 2023, 135: 111-124.<br>[2] 李娜, 等. 基于 Transformer 的路面病害检测研究[J]. IEEE T-ITS, 2024, 25(3): 5121-5136.<br>[3] 张伟. 低照度路面图像增强与分割联合框架[J]. Pattern Recognition, 2024, 148: 110245.<br>……（完整清单随导出文件附上）</p></div>'
+      +'<div class="report-sec"><h4>⑨ 方法与局限性说明</h4><p class="muted">'+esc(R.methodNote)+'</p></div>'
+      +'<div class="report-sec"><h4>⑩ 免责声明</h4><p class="muted">'+esc(R.disclaimer)+'</p></div>';
+  }else{
+    body='<div class="report-sec"><h4>① 摘要</h4><p>'+esc(R.abstract)+'</p></div>'
+      +'<div class="report-sec"><h4>② 缺口清单（压缩版）</h4>'+gapHtml+'<p class="muted">'+esc(R.gapNote)+'</p></div>'
+      +'<div class="report-sec"><h4>③ 候选选题卡（'+S.topics.length+' 个）</h4>'+topHtml+'</div>'
+      +'<div class="report-sec"><h4>④ 依据索引</h4><p class="muted">同开题模板 ⑦（原型演示）</p></div>'
+      +'<div class="report-sec"><h4>⑤ 引文清单</h4><p class="muted" style="font-size:12px">同开题模板 ⑧（GB/T 7714-2015，随导出文件附完整清单）</p></div>'
+      +'<div class="report-sec"><h4>⑥ 方法与局限性说明</h4><p class="muted">'+esc(R.methodNote)+'</p></div>';
+  }
+  document.getElementById("reportBody").innerHTML=body;
+}
+function jumpGap(gid){goPage("gap");setTimeout(function(){toast("已定位到缺口 "+gid+"（原型演示）");},200);}
+function switchTpl(){
+  S.tpl=document.getElementById("tplSwitch").value;save();
+  toast("已切换为"+S.tpl+"模板（仅重排版，不重算分析）");
+  renderReport();
+}
+function exportMD(){
+  var R=S.tpl==="开题"?REPORT_KAI:REPORT_QI;
+  var txt="# 研究缺口与选题报告（"+R.meta.tpl+"模板）\n\n> 选题助手 Lite 原型导出 · 依据 04-PRD v0.2 · AI 生成，请核对锚点\n\n## 摘要\n"+R.abstract+"\n\n## 研究缺口\n"+S.gaps.map(function(g,i){return (i+1)+". ["+g.type+"] "+g.text;}).join("\n")+"\n\n## 候选选题\n"+S.topics.map(function(t){return t.n+". "+t.title+"\n   研究问题："+t.q+"\n   缺口证据："+t.gap;}).join("\n")+"\n\n## 方法与局限性\n"+R.methodNote+"\n\n## 免责声明\n"+R.disclaimer+"\n";
+  download("选题报告_"+R.meta.tpl+"模板.md",txt,"text/markdown");
+  toast("Markdown 已导出（原型演示文件）");
+}
+function exportDoc(){
+  var R=S.tpl==="开题"?REPORT_KAI:REPORT_QI;
+  var html="<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body><h1>研究缺口与选题报告（"+R.meta.tpl+"模板）</h1><p><i>选题助手 Lite 原型导出 · AI 生成，请核对锚点</i></p><h2>摘要</h2><p>"+R.abstract+"</p><h2>研究缺口</h2><ol>"+S.gaps.map(function(g){return "<li>["+g.type+"] "+g.text+"</li>";}).join("")+"</ol><h2>候选选题</h2>"+S.topics.map(function(t){return "<h3>"+t.n+". "+t.title+"</h3><p>研究问题："+t.q+"</p><p>缺口证据："+t.gap+"</p>";}).join("")+"<h2>方法与局限性</h2><p>"+R.methodNote+"</p><h2>免责声明</h2><p>"+R.disclaimer+"</p></body></html>";
+  download("选题报告_"+R.meta.tpl+"模板.doc",html,"application/msword");
+  toast("Word 已导出（原型演示文件，可用 Word 打开）");
+}
+function download(name,content,mime){
+  var b=new Blob(["﻿"+content],{type:mime+";charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},800);
+}
+
+/* ===== 追问 ===== */
+function openAsk(){openModal("askPanel");}
+function closeAsk(){closeModal("askPanel");}
+function sendAsk(){
+  var inp=document.getElementById("askInput");var q=inp.value.trim();
+  if(!q){toast("请输入问题");return;}
+  if(S.askRounds>=20){toast("本会话已达 20 轮上限，请新建会话");return;}
+  addMsg("user",q);
+  answerAsk(q);
+  inp.value="";
+}
+function quickAsk(q){document.getElementById("askInput").value=q;sendAsk();}
+function addMsg(role,html){
+  var box=document.getElementById("chatBox");
+  var d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");
+  d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function answerAsk(q){
+  S.askRounds++;document.getElementById("askRounds").textContent=S.askRounds;save();
+  var a;
+  if(/矛盾|相反|冲突/.test(q)){a="本批文献存在 2 处结论矛盾：① <span class='anchor' onclick='openAnchor(1)'>文献#1 p.5</span> 认为 CNN 方案最优，而 <span class='anchor' onclick='openAnchor(2)'>文献#2 p.7</span> 报告 Transformer 全面优于 CNN；② 缺口 G1 即由此识别。<br>（回答基于本批文献锚点）";}
+  else if(/局限|不足|问题/.test(q)){a="作者自述的局限包括：文献#3 实时性不足、文献#6 长尾类别精度损失、文献#7 依赖网络、文献#8 地区泛化未验证（见 <span class='anchor' onclick='openAnchor(8)'>文献#8 p.13</span>）。共归纳为缺口 G2、G4。";}
+  else if(/空白|没人|方向/.test(q)){a="本批文献未覆盖的方向：完全无目标域标注的跨域迁移（缺口 G3，见 <span class='anchor' onclick='openAnchor(5)'>文献#5 p.8</span>）与快充瞬时热失控机理（缺口 G5，见 <span class='anchor' onclick='openAnchor(10)'>文献#10 p.15</span>）。";}
+  else if(/谁提过|还有/.test(q)){a="该缺口在本批文献中由以下篇目提及：<span class='anchor' onclick='openAnchor(4)'>文献#4 p.6</span>（跨域未验证）、<span class='anchor' onclick='openAnchor(9)'>文献#9 p.7</span>（数据缺失失效）。";}
+  else{a="本批文献无法回答该问题。<br><span class='muted'>（原型演示：真实版将明示「本批文献无法回答」，不会编造内容）</span>";}
+  setTimeout(function(){addMsg("bot",a);},500);
+}
+
+/* ===== 账单 ===== */
+function renderBill(){
+  document.getElementById("billBig").textContent=S.budget.toFixed(2)+" 元 / 上限 100 元";
+  document.getElementById("billBar").style.width=S.budget+"%";
+  var st=document.getElementById("billStatus");
+  if(S.budgetState==="warn"){st.innerHTML="状态：<b style='color:var(--warn)'>⚠ 已预警（80 元）：请注意用量</b>";}
+  else if(S.budgetState==="stop"){st.innerHTML="状态：<b style='color:var(--bad)'>✕ 已熔断（100 元）：新任务已停止，进行中任务不受影响</b>";}
+  else{st.textContent="状态：正常";}
+}
+function simBudget(v){
+  S.budget=v;S.budgetState=v>=100?"stop":(v>=80?"warn":"normal");save();renderBill();
+  if(v===80)toast("模拟达到 80 元：预警已触发（真实版将弹出用量提示）");
+  if(v===100)toast("模拟达到 100 元：熔断已触发，新任务停止（进行中任务不受影响）");
+}
+function resetAll(){
+  confirmDlg("重置原型：清除任务状态与进度，回到首页。确认？",doReset);
+}
+function doReset(){
+  S=freshState();save();render();
+  document.getElementById("precheckArea").style.display="none";
+  document.getElementById("askRounds").textContent="0";
+  document.getElementById("chatBox").innerHTML="";
+  toast("原型已重置");
+}
+
+/* ===== 初始化 ===== */
+function init(){
+  var restored=load();
+  if(!restored||!S){S=freshState();}
+  S.step="home";
+  bindNav();
+  render();
+}
+function resumeFromBreak(){toast("已从断点恢复，回到上次步骤");render();if(S.running&&S.papers.length&&!progTimer){startProgress();}}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
